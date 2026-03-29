@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GREATZED Insurance — Simple, Smart, Secure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,400&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://js.stripe.com/v3/"></script>
+<script src="https://merchant.revolut.com/embed.js"></script>
+<style>
+:root {
+  --primary: #FFBB00;
+  --primary-50: #FFF8E1;
+  --primary-100: #FFECB3;
+  --primary-200: #FFE082;
+  --primary-300: #FFD54F;
+  --primary-400: #FFCA28;
+  --primary-600: #E5A800;
+  --primary-700: #CC9600;
+  --primary-800: #B38500;
+  --primary-900: #8C6900;
+  --primary-glow: rgba(255,187,0,.15);
+  --black: #09090B;
+  --black-2: #111113;
+  --black-3: #18181B;
+  --black-4: #1F1F23;
+  --black-5: #27272A;
+  --gray-1: #3F3F46;
+  --gray-2: #52525B;
+  --gray-3: #71717A;
+  --gray-4: #A1A1AA;
+  --gray-5: #D4D4D8;
+  --gray-6: #E4E4E7;
+  --gray-7: #F4F4F5;
+  --white: #FAFAFA;
+  --pure: #FFFFFF;
+  --success: #10B981;
+  --danger: #EF4444;
+  --heading: 'Fraunces', serif;
+  --body: 'Outfit', sans-serif;
+  --num: 'Chakra Petch', sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+/* Number font utility — applied to all number-heavy elements */
+.n,
+.stat-card-val,.p-price,.q-plan-price,.ci-price,.cf-row,.cf-total,.ck-mini-row,.ck-mini-total,.t-cart-badge,.how-num,.pol-id,.pol-detail{font-family:var(--num) !important}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);background:var(--white);color:var(--black);-webkit-font-smoothing:antialiased}
+
+/* ===== TOPBAR ===== */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:1000;height:60px;display:flex;align-items:center;padding:0 40px;background:rgba(9,9,11,.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.06)}
+.topbar-logo{font-family:var(--heading);font-size:22px;color:var(--pure);font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px}
+.topbar-logo .logo-mark{width:28px;height:28px;background:var(--primary);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.topbar-logo .logo-mark svg{width:16px;height:16px;stroke:white;fill:none;stroke-width:2}
+.topbar-nav{display:flex;gap:28px;margin-left:48px;list-style:none}
+.topbar-nav a{text-decoration:none;color:var(--gray-3);font-size:13px;font-weight:500;transition:color .15s}
+.topbar-nav a:hover{color:var(--pure)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.t-btn{padding:7px 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--body);transition:all .15s;border:none}
+.t-btn-ghost{background:transparent;color:var(--gray-4);border:1px solid var(--black-5)}
+.t-btn-ghost:hover{border-color:var(--primary);color:var(--primary)}
+.t-btn-primary{background:var(--primary);color:var(--black);box-shadow:0 2px 8px rgba(255,187,0,.25)}
+.t-btn-primary:hover{background:var(--primary-600);transform:translateY(-1px)}
+.t-cart{position:relative;width:36px;height:36px;border-radius:8px;background:var(--black-3);border:1px solid var(--black-5);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s}
+.t-cart:hover{border-color:var(--primary)}
+.t-cart svg{width:16px;height:16px;stroke:var(--gray-4);fill:none;stroke-width:2}
+.t-cart-badge{position:absolute;top:-3px;right:-3px;width:16px;height:16px;background:var(--primary);color:var(--black);border-radius:50%;font-size:9px;font-weight:800;font-family:var(--num);display:none;align-items:center;justify-content:center;border:2px solid var(--black)}
+.user-pill{display:flex;align-items:center;gap:6px;padding:5px 12px 5px 5px;background:var(--black-3);border:1px solid var(--black-5);border-radius:100px;cursor:pointer;transition:all .15s}
+.user-pill:hover{border-color:var(--primary)}
+.user-pill-avatar{width:26px;height:26px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white}
+.user-pill-name{font-size:12px;color:var(--gray-4);font-weight:500}
+.user-dd{position:absolute;top:calc(100% + 6px);right:0;background:var(--black-2);border:1px solid var(--black-5);border-radius:10px;min-width:160px;overflow:hidden;display:none;box-shadow:0 12px 36px rgba(0,0,0,.5);z-index:99}
+.user-dd.open{display:block}
+.user-dd-item{padding:10px 14px;font-size:13px;color:var(--gray-4);cursor:pointer;transition:all .1s;font-weight:500}
+.user-dd-item:hover{background:var(--black-4);color:var(--pure)}
+.user-dd-item.red{color:var(--danger)}
+
+/* Mobile */
+.m-toggle{display:none;background:none;border:none;cursor:pointer;padding:4px;flex-direction:column;gap:4px}
+.m-toggle span{width:18px;height:1.5px;background:var(--gray-4);border-radius:2px;transition:all .3s}
+.m-toggle.open span:nth-child(1){transform:rotate(45deg) translate(4px,4px)}
+.m-toggle.open span:nth-child(2){opacity:0}
+.m-toggle.open span:nth-child(3){transform:rotate(-45deg) translate(4px,-4px)}
+.m-menu{display:none;position:fixed;inset:0;background:var(--black);z-index:999;padding:72px 24px 32px;flex-direction:column;overflow-y:auto;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.m-menu.open{transform:translateX(0)}
+.m-menu-links{list-style:none;margin-bottom:32px}
+.m-menu-links a{display:block;padding:16px 0;color:var(--pure);text-decoration:none;font-size:20px;font-weight:600;border-bottom:1px solid var(--black-4)}
+.m-menu-btns{display:flex;gap:8px;margin-top:16px}
+.m-menu-btns button{flex:1;padding:14px;border-radius:10px;font-family:var(--body);font-size:13px;font-weight:700;cursor:pointer}
+.m-btn-out{background:transparent;border:1.5px solid var(--primary);color:var(--primary)}
+.m-btn-fill{background:var(--primary);border:1.5px solid var(--primary);color:var(--black)}
+
+/* ===== HERO — full-dark split ===== */
+.hero{min-height:100vh;background:var(--black);display:flex;flex-direction:column;justify-content:center;padding:100px 40px 60px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-40%;right:-20%;width:80%;height:120%;background:radial-gradient(ellipse,rgba(255,187,0,.06) 0%,transparent 70%);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;max-width:1240px;margin:0 auto;width:100%}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;background:var(--black-3);border:1px solid var(--black-5);border-radius:100px;font-size:11px;font-weight:600;color:var(--gray-4);margin-bottom:24px}
+.hero-badge-dot{width:6px;height:6px;background:var(--primary);border-radius:50%;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-family:var(--heading);font-size:clamp(42px,5.5vw,72px);font-weight:900;line-height:1.05;color:var(--pure);margin-bottom:20px}
+.hero h1 span{color:var(--primary);font-style:italic}
+.hero-p{font-size:17px;line-height:1.7;color:var(--gray-3);max-width:440px;margin-bottom:36px}
+.hero-btns{display:flex;gap:10px;flex-wrap:wrap}
+.hero-btn-main{padding:14px 32px;background:var(--primary);color:var(--black);border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--body);transition:all .2s;box-shadow:0 4px 16px rgba(255,187,0,.3)}
+.hero-btn-main:hover{background:var(--primary-600);transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,187,0,.4)}
+.hero-btn-sec{padding:14px 28px;background:var(--black-3);color:var(--gray-4);border:1px solid var(--black-5);border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--body);transition:all .2s}
+.hero-btn-sec:hover{border-color:var(--primary);color:var(--primary)}
+
+/* Hero right — stats cards stack */
+.hero-right{display:flex;flex-direction:column;gap:14px}
+.stat-row{display:flex;gap:14px}
+.stat-card{flex:1;background:var(--black-2);border:1px solid var(--black-4);border-radius:14px;padding:22px;transition:all .3s;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:0;left:0;width:3px;height:100%;border-radius:0 2px 2px 0}
+.stat-card.s1::after{background:var(--primary)}
+.stat-card.s2::after{background:var(--primary-200)}
+.stat-card.s3::after{background:var(--primary-700)}
+.stat-card.s4::after{background:var(--primary-200)}
+.stat-card:hover{border-color:var(--primary);transform:translateY(-2px)}
+.stat-card-val{font-family:var(--num);font-size:32px;font-weight:700;color:var(--pure);margin-bottom:2px;letter-spacing:.5px}
+.stat-card-lbl{font-size:11px;color:var(--gray-3);font-weight:500;letter-spacing:.5px;text-transform:uppercase}
+.stat-card-icon{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(255,187,0,.08)}
+.stat-card-icon svg{width:16px;height:16px;stroke:var(--primary);fill:none;stroke-width:1.5}
+
+/* ===== CATEGORIES — horizontal tab strip ===== */
+.cat-section{padding:80px 40px;max-width:1240px;margin:0 auto}
+.cat-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:36px;flex-wrap:wrap;gap:16px}
+.cat-header h2{font-family:var(--heading);font-size:clamp(28px,3.5vw,44px);font-weight:900;line-height:1.1}
+.cat-header h2 span{color:var(--primary);font-style:italic}
+.cat-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.cat-tab{padding:8px 18px;border-radius:100px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--gray-6);color:var(--gray-2);background:var(--pure);transition:all .15s}
+.cat-tab:hover{border-color:var(--primary-200);color:var(--primary)}
+.cat-tab.active{background:var(--primary);color:var(--black);border-color:var(--primary)}
+
+/* Product cards — clean */
+.p-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.p-card{background:var(--pure);border:1.5px solid var(--gray-6);border-radius:16px;padding:28px;transition:all .25s;cursor:pointer;position:relative;overflow:hidden}
+.p-card:hover{border-color:var(--primary);box-shadow:0 12px 36px rgba(255,187,0,.06);transform:translateY(-3px)}
+.p-card-badge{position:absolute;top:16px;right:16px;padding:3px 10px;border-radius:100px;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.p-card-badge.pop{background:var(--primary-50);color:var(--primary-700)}
+.p-card-badge.new{background:var(--black);color:var(--pure)}
+.p-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.p-icon svg{width:26px;height:26px;stroke-width:1.5;fill:none}
+.p-card-name{font-family:var(--heading);font-size:20px;font-weight:700;color:var(--black);margin-bottom:6px}
+.p-card-desc{font-size:13px;color:var(--gray-3);line-height:1.55;margin-bottom:14px;min-height:40px}
+.p-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:16px}
+.p-tag{font-size:10px;font-weight:600;padding:3px 8px;border-radius:4px;background:var(--gray-7);color:var(--gray-2)}
+.p-card-foot{display:flex;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid var(--gray-6)}
+.p-price{font-family:var(--num);font-size:22px;font-weight:700;color:var(--primary);letter-spacing:.5px}
+.p-price-sub{font-size:10px;color:var(--gray-3);font-family:var(--body);font-weight:500}
+.p-btn{padding:8px 16px;background:var(--black);color:var(--pure);border:none;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--body);transition:all .15s}
+.p-btn:hover{background:var(--primary)}
+
+/* ===== HOW IT WORKS — 3 step horizontal ===== */
+.how-section{background:var(--black);padding:80px 40px}
+.how-inner{max-width:1240px;margin:0 auto}
+.how-header{margin-bottom:48px}
+.how-header h2{font-family:var(--heading);font-size:clamp(28px,3.5vw,44px);font-weight:900;color:var(--pure)}
+.how-header h2 span{color:var(--primary);font-style:italic}
+.how-header p{color:var(--gray-3);font-size:15px;margin-top:8px}
+.how-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.how-step{background:var(--black-2);border:1px solid var(--black-4);border-radius:16px;padding:32px;transition:all .3s;position:relative}
+.how-step:hover{border-color:var(--primary);transform:translateY(-3px)}
+.how-num{font-family:var(--num);font-size:48px;font-weight:700;color:var(--primary);opacity:.15;position:absolute;top:16px;right:20px;letter-spacing:1px}
+.how-step-icon{width:48px;height:48px;background:rgba(255,187,0,.08);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.how-step-icon svg{width:24px;height:24px;stroke:var(--primary);fill:none;stroke-width:1.5}
+.how-step-title{font-family:var(--heading);font-size:20px;font-weight:700;color:var(--pure);margin-bottom:6px}
+.how-step-desc{font-size:13px;color:var(--gray-3);line-height:1.6}
+
+/* ===== TRUST BAR ===== */
+.trust-bar{padding:40px;border-top:1px solid var(--gray-6);border-bottom:1px solid var(--gray-6)}
+.trust-inner{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:48px;flex-wrap:wrap}
+.trust-item{display:flex;align-items:center;gap:10px;color:var(--gray-2);font-size:13px;font-weight:600}
+.trust-item svg{width:20px;height:20px;stroke:var(--primary);fill:none;stroke-width:1.5}
+
+/* ===== TESTIMONIALS — horizontal scroll ===== */
+.test-section{padding:80px 40px;max-width:1240px;margin:0 auto}
+.test-header{margin-bottom:36px}
+.test-header h2{font-family:var(--heading);font-size:clamp(28px,3.5vw,44px);font-weight:900}
+.test-header h2 span{color:var(--primary);font-style:italic}
+.test-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.test-card{background:var(--pure);border:1.5px solid var(--gray-6);border-radius:16px;padding:28px;transition:all .25s}
+.test-card:hover{border-color:var(--primary-200);transform:translateY(-2px)}
+.test-stars{color:var(--primary);font-size:14px;margin-bottom:12px;letter-spacing:2px}
+.test-text{font-size:14px;color:var(--gray-2);line-height:1.65;margin-bottom:18px}
+.test-author{display:flex;align-items:center;gap:10px}
+.test-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:white;flex-shrink:0}
+.test-name{font-weight:700;font-size:13px;color:var(--black)}
+.test-verified{font-size:10px;color:var(--success);font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+
+/* ===== CTA ===== */
+.cta{background:var(--black);padding:80px 40px;text-align:center;position:relative;overflow:hidden}
+.cta::before{content:'';position:absolute;top:50%;left:50%;width:600px;height:600px;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,187,0,.08) 0%,transparent 70%);pointer-events:none}
+.cta h2{font-family:var(--heading);font-size:clamp(32px,4vw,52px);font-weight:900;color:var(--pure);margin-bottom:12px}
+.cta h2 span{color:var(--primary);font-style:italic}
+.cta p{color:var(--gray-3);font-size:16px;margin-bottom:28px;max-width:420px;margin-left:auto;margin-right:auto}
+
+/* ===== FAQ ===== */
+.faq-section{padding:80px 40px;max-width:740px;margin:0 auto}
+.faq-section h2{font-family:var(--heading);font-size:clamp(28px,3.5vw,44px);font-weight:900;text-align:center;margin-bottom:40px}
+.faq-section h2 span{color:var(--primary);font-style:italic}
+.faq-item{border:1.5px solid var(--gray-6);border-radius:12px;margin-bottom:10px;overflow:hidden;transition:all .2s}
+.faq-item:hover{border-color:var(--primary-200)}
+.faq-item.open{border-color:var(--primary)}
+.faq-q{padding:18px 20px;font-weight:600;font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:var(--black)}
+.faq-q:hover{color:var(--primary)}
+.faq-arrow{font-size:18px;color:var(--gray-4);transition:transform .3s}
+.faq-item.open .faq-arrow{transform:rotate(180deg);color:var(--primary)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .3s,padding .3s;font-size:14px;color:var(--gray-2);line-height:1.65;padding:0 20px}
+.faq-item.open .faq-a{max-height:200px;padding:0 20px 18px}
+
+/* ===== FOOTER ===== */
+footer{background:var(--black);padding:48px 40px 24px;border-top:1px solid var(--black-4)}
+.foot-inner{max-width:1240px;margin:0 auto;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:32px}
+.foot-brand{font-family:var(--heading);font-size:22px;color:var(--pure);font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.foot-brand .logo-mark{width:28px;height:28px;background:var(--primary);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.foot-brand .logo-mark svg{width:16px;height:16px;stroke:white;fill:none;stroke-width:2}
+.foot-tagline{font-size:13px;color:var(--gray-3);max-width:260px;line-height:1.5}
+.foot-links{display:flex;gap:48px}
+.foot-col-title{font-size:11px;font-weight:700;color:var(--gray-3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px}
+.foot-col a{display:block;font-size:13px;color:var(--gray-4);text-decoration:none;padding:3px 0;transition:color .15s}
+.foot-col a:hover{color:var(--primary)}
+.foot-bottom{max-width:1240px;margin:24px auto 0;padding-top:20px;border-top:1px solid var(--black-4);font-size:11px;color:var(--gray-3);text-align:center;line-height:1.6}
+
+/* ===== CART DRAWER ===== */
+.cart-overlay{position:fixed;inset:0;background:rgba(9,9,11,.6);z-index:1100;opacity:0;pointer-events:none;transition:opacity .2s;backdrop-filter:blur(4px)}
+.cart-overlay.open{opacity:1;pointer-events:all}
+.cart-drawer{position:fixed;top:0;right:0;width:380px;height:100%;background:var(--white);z-index:1101;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;border-left:1px solid var(--gray-6)}
+.cart-drawer.open{transform:translateX(0)}
+.cart-hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--gray-6)}
+.cart-hdr-title{font-family:var(--heading);font-size:18px;font-weight:700}
+.cart-hdr-close{width:28px;height:28px;border:1px solid var(--gray-6);background:none;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--gray-3);transition:all .15s}
+.cart-hdr-close:hover{background:var(--primary);color:var(--black);border-color:var(--primary)}
+.cart-body{flex:1;overflow-y:auto;padding:12px 20px}
+.cart-empty{text-align:center;padding:48px 0;color:var(--gray-3)}
+.cart-empty svg{width:40px;height:40px;stroke:var(--primary-200);fill:none;stroke-width:1;margin-bottom:12px}
+.cart-empty-title{font-family:var(--heading);font-size:16px;color:var(--black);margin-bottom:4px;font-weight:600}
+.cart-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--gray-7);align-items:center}
+.ci-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--primary-50)}
+.ci-icon svg{width:20px;height:20px;stroke:var(--primary);fill:none;stroke-width:1.5}
+.ci-name{font-weight:600;font-size:13px;color:var(--black)}
+.ci-plan{font-size:11px;color:var(--gray-3)}
+.ci-price{font-weight:700;font-size:13px;font-family:var(--num);color:var(--primary);margin-left:auto;white-space:nowrap}
+.ci-rm{cursor:pointer;color:var(--gray-4);font-size:10px;font-weight:600;transition:color .15s;margin-left:6px}
+.ci-rm:hover{color:var(--danger)}
+.cart-foot{padding:14px 20px;border-top:1px solid var(--gray-6)}
+.cf-row{display:flex;justify-content:space-between;font-size:12px;color:var(--gray-3);margin-bottom:4px;font-weight:500;font-family:var(--num)}
+.cf-total{display:flex;justify-content:space-between;font-size:15px;font-weight:700;font-family:var(--num);color:var(--black);margin:8px 0}
+
+/* ===== MODALS ===== */
+.modal-bg{position:fixed;inset:0;background:rgba(9,9,11,.7);z-index:1200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px);padding:20px}
+.modal-bg.open{display:flex}
+.modal{background:var(--pure);border-radius:16px;padding:32px;width:100%;max-width:420px;position:relative;box-shadow:0 24px 64px rgba(0,0,0,.25);animation:mIn .25s cubic-bezier(.4,0,.2,1)}
+.modal.w{max-width:520px}
+@keyframes mIn{from{transform:scale(.96) translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.modal-x{position:absolute;top:12px;right:12px;width:28px;height:28px;border:1px solid var(--gray-6);background:none;border-radius:6px;cursor:pointer;font-size:12px;color:var(--gray-3);display:flex;align-items:center;justify-content:center;transition:all .15s}
+.modal-x:hover{background:var(--primary);color:var(--black);border-color:var(--primary)}
+.modal h3{font-family:var(--heading);font-size:22px;font-weight:700;margin-bottom:4px}
+.modal .m-sub{font-size:13px;color:var(--gray-3);margin-bottom:20px}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f-group{margin-bottom:12px}
+.f-label{display:block;font-size:10px;font-weight:600;color:var(--gray-3);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.f-input{width:100%;padding:10px 12px;border:1.5px solid var(--gray-6);border-radius:8px;font-size:13px;font-family:var(--body);color:var(--black);background:var(--pure);outline:none;transition:border-color .15s}
+.f-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-glow)}
+.f-input::placeholder{color:var(--gray-4)}
+.btn-full{width:100%;padding:12px;background:var(--primary);color:var(--black);border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--body);transition:all .15s;margin-top:4px}
+.btn-full:hover{background:var(--primary-700)}
+.btn-full:disabled{opacity:.5;cursor:not-allowed}
+.f-divider{text-align:center;color:var(--gray-4);font-size:11px;margin:14px 0;position:relative;font-weight:600}
+.f-divider::before,.f-divider::after{content:'';position:absolute;top:50%;width:38%;height:1px;background:var(--gray-6)}
+.f-divider::before{left:0}.f-divider::after{right:0}
+.f-error{color:var(--danger);font-size:12px;margin-top:6px;text-align:center;font-weight:600}
+.f-link{color:var(--primary);cursor:pointer;font-weight:700;text-decoration:none}
+.f-link:hover{text-decoration:underline}
+
+/* Checkout */
+.pay-tabs{display:flex;gap:8px;margin-bottom:16px}
+.pay-tab{flex:1;padding:12px;border:1.5px solid var(--gray-6);border-radius:10px;background:var(--pure);cursor:pointer;text-align:center;transition:all .15s}
+.pay-tab:hover{border-color:var(--primary-200)}
+.pay-tab.active{border-color:var(--primary);background:var(--primary-50)}
+.pay-tab-icon{font-size:20px;margin-bottom:4px}
+.pay-tab-name{font-size:11px;font-weight:700;color:var(--black);letter-spacing:.3px}
+.pay-tab-sub{font-size:10px;color:var(--gray-3);margin-top:1px}
+.pay-tab.active .pay-tab-name{color:var(--primary)}
+#revolut-bank-area{margin:12px 0}
+.ck-steps{display:flex;gap:4px;margin-bottom:16px}
+.ck-step{flex:1;text-align:center;padding:6px;font-size:10px;font-weight:700;border-radius:6px;background:var(--gray-7);color:var(--gray-3);letter-spacing:.5px;text-transform:uppercase}
+.ck-step.active{background:var(--primary);color:var(--black)}
+.ck-step.done{background:rgba(16,185,129,.1);color:var(--success)}
+.ck-mini{background:var(--gray-7);border-radius:10px;padding:12px;margin-bottom:14px}
+.ck-mini-row{display:flex;justify-content:space-between;font-size:12px;color:var(--gray-3);margin-bottom:2px;font-family:var(--num)}
+.ck-mini-total{display:flex;justify-content:space-between;font-size:14px;font-weight:700;font-family:var(--num);color:var(--black);margin-top:6px;padding-top:6px;border-top:1px solid var(--gray-6)}
+
+#stripe-card-element{padding:11px 12px;border:1.5px solid var(--gray-6);border-radius:8px;min-height:42px;transition:border-color .15s}
+#stripe-card-element.StripeElement--focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-glow)}
+#stripe-card-errors{color:var(--danger);font-size:11px;margin-top:4px;min-height:14px}
+
+/* Quote */
+.q-plans{display:grid;gap:8px;margin-top:12px}
+.q-plan{border:1.5px solid var(--gray-6);border-radius:10px;padding:14px;cursor:pointer;transition:all .15s}
+.q-plan:hover,.q-plan.sel{border-color:var(--primary);background:var(--primary-50)}
+.q-plan-top{display:flex;justify-content:space-between;align-items:center}
+.q-plan-name{font-family:var(--heading);font-size:15px;font-weight:700;color:var(--black)}
+.q-plan-price{font-family:var(--num);font-size:18px;font-weight:700;color:var(--primary);letter-spacing:.5px}
+.q-plan-price span{font-size:10px;color:var(--gray-3);font-family:var(--body)}
+.q-plan-cover{font-size:10px;color:var(--gray-3);font-weight:500;margin-top:1px}
+.q-plan-tags{margin-top:6px;display:flex;flex-wrap:wrap;gap:3px}
+.q-plan-tags span{font-size:9px;color:var(--primary-800);background:var(--primary-50);padding:2px 6px;border-radius:3px;font-weight:600}
+
+/* Policy */
+.pol-card{background:var(--gray-7);border-radius:10px;padding:14px;margin-bottom:8px}
+.pol-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.pol-id{font-weight:700;font-size:13px;color:var(--primary)}
+.pol-badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:100px;text-transform:uppercase;letter-spacing:.5px}
+.pol-badge.active{background:rgba(16,185,129,.1);color:var(--success)}
+.pol-badge.expired{background:rgba(239,68,68,.1);color:var(--danger)}
+.pol-detail{font-size:12px;color:var(--gray-2);margin-bottom:2px}
+
+/* Toast */
+#toasts{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:6px}
+.toast{display:flex;align-items:center;gap:8px;background:var(--black);color:var(--pure);padding:12px 16px;border-radius:10px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:toastIn .25s;border-left:3px solid var(--primary)}
+.toast.ok{border-left-color:var(--success)}
+.toast.err{border-left-color:var(--danger)}
+@keyframes toastIn{from{transform:translateX(100%);opacity:0}to{transform:none;opacity:1}}
+.spinner{display:inline-flex;gap:3px;align-items:center;height:16px}
+.spinner i{width:4px;height:4px;background:currentColor;border-radius:50%;animation:sd .8s ease-in-out infinite}
+.spinner i:nth-child(2){animation-delay:.15s}
+.spinner i:nth-child(3){animation-delay:.3s}
+@keyframes sd{0%,80%,100%{transform:scale(.4);opacity:.3}40%{transform:scale(1);opacity:1}}
+
+@media(max-width:900px){
+  .topbar{padding:0 16px}
+  .topbar-nav{display:none}
+  .m-toggle{display:flex}
+  .m-menu{display:flex}
+  #authBtns{display:none !important}
+  .hero{padding:80px 20px 50px}
+  .hero-grid{grid-template-columns:1fr;gap:32px}
+  .hero h1{font-size:clamp(36px,10vw,48px)}
+  .hero-right{display:none}
+  .cat-section{padding:48px 20px}
+  .p-grid{grid-template-columns:1fr;gap:14px}
+  .p-card{max-width:420px;margin:0 auto;width:100%}
+  .how-section{padding:48px 20px}
+  .how-steps{grid-template-columns:1fr;gap:12px}
+  .trust-bar{padding:24px 20px}
+  .trust-inner{gap:20px;justify-content:flex-start}
+  .test-section{padding:48px 20px}
+  .test-grid{grid-template-columns:1fr}
+  .cta{padding:48px 20px}
+  .faq-section{padding:48px 20px}
+  footer{padding:32px 20px 16px}
+  .foot-links{gap:24px}
+  .cart-drawer{width:100%}
+  .modal{padding:24px 18px;margin:12px;max-width:100%}
+  .modal.w{max-width:100%}
+  .f-row{grid-template-columns:1fr}
+}
+@media(max-width:500px){
+  .stat-row{flex-direction:column}
+  .cat-tabs{gap:4px}
+  .cat-tab{padding:6px 14px;font-size:11px}
+  .trust-inner{flex-direction:column;align-items:flex-start;gap:12px}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+    GREATZED
+  </div>
+  <ul class="topbar-nav"><li><a href="#products">Products</a></li><li><a href="#how">How It Works</a></li><li><a href="#reviews">Reviews</a></li><li><a href="#faq">FAQ</a></li></ul>
+  <div class="topbar-right">
+    <div id="authBtns" style="display:flex;gap:6px"><button class="t-btn t-btn-ghost" onclick="openM('login')">Log in</button><button class="t-btn t-btn-primary" onclick="openM('signup')">Sign up</button></div>
+    <div id="userArea" style="display:none;position:relative"><div class="user-pill" onclick="event.stopPropagation();document.getElementById('uDD').classList.toggle('open')"><div class="user-pill-avatar" id="uAvatar">H</div><span class="user-pill-name" id="uName">Hi</span></div><div class="user-dd" id="uDD"><div class="user-dd-item" onclick="openPolicies()">My Policies</div><div class="user-dd-item red" onclick="logout()">Log out</div></div></div>
+    <button class="t-cart" onclick="toggleCart()"><svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 001.99 1.61h9.72a2 2 0 001.98-1.68l1.6-8.32H6"/></svg><div class="t-cart-badge" id="cBadge">0</div></button>
+    <button class="m-toggle" id="mBtn" onclick="toggleMobile()"><span></span><span></span><span></span></button>
+  </div>
+</div>
+
+<!-- MOBILE MENU -->
+<div class="m-menu" id="mMenu">
+  <ul class="m-menu-links"><li><a href="#products" onclick="closeMobile()">Products</a></li><li><a href="#how" onclick="closeMobile()">How It Works</a></li><li><a href="#reviews" onclick="closeMobile()">Reviews</a></li><li><a href="#faq" onclick="closeMobile()">FAQ</a></li></ul>
+  <div id="mAuth"></div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="hero-badge"><div class="hero-badge-dot"></div>Trusted by 7 Crore+ Indians</div>
+      <h1>Insurance that<br><span>actually</span> makes sense</h1>
+      <p class="hero-p">Car, bike, health, travel, home & life — all in one place. Instant policies, 3-day claims, zero hassle.</p>
+      <div class="hero-btns">
+        <button class="hero-btn-main" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Explore Plans</button>
+        <button class="hero-btn-sec" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How It Works</button>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="stat-row">
+        <div class="stat-card s1"><div class="stat-card-val">7Cr+</div><div class="stat-card-lbl">Customers</div><div class="stat-card-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div></div>
+        <div class="stat-card s2"><div class="stat-card-val">98%</div><div class="stat-card-lbl">Claims Settled</div><div class="stat-card-icon"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></div></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-card s3"><div class="stat-card-val">4.8★</div><div class="stat-card-lbl">Rating</div><div class="stat-card-icon"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div></div>
+        <div class="stat-card s4"><div class="stat-card-val">10K+</div><div class="stat-card-lbl">Hospitals</div><div class="stat-card-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l8-4 8 4v14"/><path d="M9 21v-4h6v4"/></svg></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="cat-section" id="products">
+  <div class="cat-header">
+    <h2>Find your <span>protection</span></h2>
+    <div class="cat-tabs" id="catTabs"></div>
+  </div>
+  <div class="p-grid" id="pGrid"></div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how">
+  <div class="how-inner">
+    <div class="how-header"><h2>How it <span>works</span></h2><p>Three steps. Two minutes. One less thing to worry about.</p></div>
+    <div class="how-steps">
+      <div class="how-step"><div class="how-num">01</div><div class="how-step-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><div class="how-step-title">Choose a plan</div><div class="how-step-desc">Browse 9 insurance categories. Compare Basic, Standard, and Premium options side by side.</div></div>
+      <div class="how-step"><div class="how-num">02</div><div class="how-step-icon"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div><div class="how-step-title">Pay securely</div><div class="how-step-desc">Checkout powered by Stripe. 256-bit encryption. Your card details are never stored.</div></div>
+      <div class="how-step"><div class="how-num">03</div><div class="how-step-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div><div class="how-step-title">You're covered</div><div class="how-step-desc">Policy issued instantly. Manage everything online. File claims in 3 taps.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<div class="trust-bar">
+  <div class="trust-inner">
+    <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>IRDAI Registered</div>
+    <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Instant Issuance</div>
+    <div class="trust-item"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>Bank-Grade Security</div>
+    <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.12 4.11 2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81"/></svg>24/7 Support</div>
+  </div>
+</div>
+
+<!-- REVIEWS -->
+<section class="test-section" id="reviews">
+  <div class="test-header"><h2>What people <span>say</span></h2></div>
+  <div class="test-grid" id="testGrid"></div>
+</section>
+
+<!-- CTA -->
+<div class="cta"><h2>Ready to get <span>covered?</span></h2><p>Free quote in 2 minutes. No paperwork, no hidden charges.</p><button class="hero-btn-main" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Get Started</button></div>
+
+<!-- FAQ -->
+<section class="faq-section" id="faq">
+  <h2>Common <span>questions</span></h2>
+  <div id="faqList"></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-inner">
+    <div><div class="foot-brand"><div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="white" fill="none" stroke-width="2"/></svg></div>GREATZED Insurance</div><p class="foot-tagline">Making insurance simple, smart, and secure for millions of Indians.</p></div>
+    <div class="foot-links">
+      <div class="foot-col"><div class="foot-col-title">Products</div><a href="#">Car</a><a href="#">Health</a><a href="#">Travel</a><a href="#">Home</a><a href="#">Life</a></div>
+      <div class="foot-col"><div class="foot-col-title">Company</div><a href="#">About</a><a href="#">Claims</a><a href="#">Contact</a><a href="#">Careers</a></div>
+      <div class="foot-col"><div class="foot-col-title">Legal</div><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Grievance</a><a href="#">IRDAI</a></div>
+    </div>
+  </div>
+  <div class="foot-bottom">© 2025 GREATZED Insurance. All rights reserved. IRDAI Reg No: XXX | CIN: XXXXXXXXXX<br>Insurance is the subject matter of solicitation. Please read the sales brochure carefully before concluding a sale.</div>
+</footer>
+
+<!-- CART -->
+<div class="cart-overlay" id="cOverlay" onclick="toggleCart()"></div>
+<div class="cart-drawer" id="cDrawer"><div class="cart-hdr"><span class="cart-hdr-title">Your plans</span><button class="cart-hdr-close" onclick="toggleCart()">✕</button></div><div class="cart-body" id="cBody"></div><div id="cFoot"></div></div>
+
+<!-- MODALS -->
+<div class="modal-bg" id="loginModal"><div class="modal"><button class="modal-x" onclick="closeM('login')">✕</button><h3>Welcome back</h3><div class="m-sub">Log in to your account</div><div class="f-group"><label class="f-label">Email</label><input class="f-input" id="lEmail" type="email" placeholder="you@example.com"></div><div class="f-group"><label class="f-label">Password</label><input class="f-input" id="lPass" type="password" placeholder="Your password" onkeydown="if(event.key==='Enter')doLogin()"></div><div id="lErr" class="f-error"></div><button class="btn-full" id="lBtn" onclick="doLogin()">Log In</button><div class="f-divider">or</div><div style="text-align:center;font-size:13px;color:var(--gray-3)">No account? <a class="f-link" onclick="swapM('login','signup')">Sign up</a></div></div></div>
+
+<div class="modal-bg" id="signupModal"><div class="modal"><button class="modal-x" onclick="closeM('signup')">✕</button><h3>Create account</h3><div class="m-sub">Join millions of protected Indians</div><div class="f-row"><div class="f-group"><label class="f-label">First name</label><input class="f-input" id="sFirst" placeholder="Rahul"></div><div class="f-group"><label class="f-label">Last name</label><input class="f-input" id="sLast" placeholder="Sharma"></div></div><div class="f-group"><label class="f-label">Email</label><input class="f-input" id="sEmail" type="email" placeholder="you@example.com"></div><div class="f-group"><label class="f-label">Phone</label><input class="f-input" id="sPhone" type="tel" placeholder="+91 9876543210"></div><div class="f-group"><label class="f-label">Password (8+ chars)</label><input class="f-input" id="sPass" type="password" placeholder="Create password" onkeydown="if(event.key==='Enter')doSignup()"></div><div id="sErr" class="f-error"></div><button class="btn-full" id="sBtn" onclick="doSignup()">Create Account</button><div class="f-divider">or</div><div style="text-align:center;font-size:13px;color:var(--gray-3)">Have an account? <a class="f-link" onclick="swapM('signup','login')">Log in</a></div></div></div>
+
+<div class="modal-bg" id="quoteModal"><div class="modal w"><button class="modal-x" onclick="closeM('quote')">✕</button><div id="qContent"></div></div></div>
+<div class="modal-bg" id="checkoutModal"><div class="modal w"><button class="modal-x" onclick="closeM('checkout')">✕</button><div id="ckContent"></div></div></div>
+<div class="modal-bg" id="polModal"><div class="modal w"><button class="modal-x" onclick="closeM('pol')">✕</button><h3>My Policies</h3><div class="m-sub">Your active and past policies</div><div id="polContent" style="margin-top:8px"></div></div></div>
+
+<div id="toasts"></div>
+
+<script>
+const STRIPE_PK='pk_live_51SMpmF0sY7FDSD0V9E76gNJjk2maCQIswQNGvzgrXcBn1bt5ZWAmtmFf67bF2DQRpvTMdefNyWRJvf4h18FVLOFy00ALGqZaLa';
+const API='https://hecharinsurance-backend.vercel.app';
+const REVOLUT_PK='pk_YOUR_REVOLUT_PUBLIC_KEY'; // Get from Revolut Business → Merchant → API
+
+// ===== PRODUCT DATA =====
+const ICONS={
+  car:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M5 13l1.5-5h11L19 13" stroke="currentColor"/><rect x="3" y="13" width="18" height="5" rx="2" stroke="currentColor"/><circle cx="7.5" cy="18" r="1.5" fill="currentColor" stroke="none"/><circle cx="16.5" cy="18" r="1.5" fill="currentColor" stroke="none"/><rect x="8" y="14" width="8" height="2" rx="1" fill="currentColor" opacity=".12"/></svg>',
+  'two-wheeler':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="17" r="3"/><circle cx="5" cy="17" r="1" fill="currentColor" stroke="none"/><circle cx="19" cy="17" r="3"/><circle cx="19" cy="17" r="1" fill="currentColor" stroke="none"/><path d="M5 14l3-5h5l3 5"/><path d="M14 9l-2-4"/><path d="M10 9h4" stroke-width="2.5" stroke-linecap="round"/></svg>',
+  commercial:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="7" width="14" height="11" rx="1.5"/><path d="M15 11h4.5a2 2 0 011.8 1.1L23 15v3a1 1 0 01-1 1h-7"/><circle cx="6" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></svg>',
+  health:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3" fill="currentColor" opacity=".06"/><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 7v10M7 12h10" stroke-width="2.5" stroke-linecap="round"/></svg>',
+  'super-topup':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="currentColor" opacity=".06"/><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v5M9.5 10.5h5" stroke-width="2" stroke-linecap="round"/></svg>',
+  travel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2a7 7 0 017 7c0 5-7 13-7 13S5 14 5 9a7 7 0 017-7z" fill="currentColor" opacity=".06"/><path d="M12 2a7 7 0 017 7c0 5-7 13-7 13S5 14 5 9a7 7 0 017-7z"/><circle cx="12" cy="9" r="2.5"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 10l9-7 9 7" stroke-width="2" stroke-linecap="round"/><path d="M5 10v10a1 1 0 001 1h12a1 1 0 001-1V10" fill="currentColor" opacity=".06"/><path d="M5 10v10a1 1 0 001 1h12a1 1 0 001-1V10"/><rect x="9" y="14" width="6" height="7" rx="1"/></svg>',
+  shop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l1.5-5h15L21 9"/><rect x="3" y="9" width="18" height="12" rx="1" fill="currentColor" opacity=".06"/><rect x="3" y="9" width="18" height="12" rx="1"/><rect x="8" y="15" width="4" height="6" rx=".5"/></svg>',
+  life:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" fill="currentColor" opacity=".08"/><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>',
+};
+
+const CATS={all:'All',motor:'Motor',health:'Health',travel:'Travel',property:'Property',life:'Life'};
+
+const P=[
+  {id:'car',cat:'motor',name:'Car Insurance',badge:'pop',desc:'Comprehensive & third-party cover. Zero dep, roadside assist, engine protect.',price:2094,tags:['Third Party','Comprehensive','Zero Dep','Roadside'],rating:4.9,reviews:58210,plans:[{n:'Third Party',p:2094,c:0,f:['Third Party Liability','Personal Accident Cover','Legal Liability']},{n:'Comprehensive',p:8499,c:500000,f:['Own Damage','Third Party','Fire & Theft','Natural Disaster','Roadside Assist']},{n:'Zero Dep Premium',p:12999,c:800000,f:['Everything in Comp.','Zero Depreciation','Engine Protect','Consumables','Return to Invoice','NCB Protect','24/7 Towing']}]},
+  {id:'two-wheeler',cat:'motor',name:'Two Wheeler',badge:'',desc:'Affordable bike & scooter cover. Theft, damage, personal accident.',price:482,tags:['Own Damage','Theft','Third Party','PA Cover'],rating:4.8,reviews:32100,plans:[{n:'Third Party',p:482,c:0,f:['Third Party Liability','PA Cover']},{n:'Comprehensive',p:2199,c:100000,f:['Own Damage','Third Party','Fire & Theft','Pillion Cover']},{n:'Premium',p:3999,c:200000,f:['All Comprehensive','Zero Dep','Engine Protect','Roadside Assist']}]},
+  {id:'commercial',cat:'motor',name:'Commercial Vehicle',badge:'',desc:'Fleet & commercial insurance for trucks, taxis, auto-rickshaws, buses.',price:5200,tags:['Fleet','Goods Transit','Driver Cover'],rating:4.7,reviews:8450,plans:[{n:'Basic TP',p:5200,c:0,f:['Third Party Liability','Driver PA Cover']},{n:'Comp. Fleet',p:15999,c:1500000,f:['Own Damage','Third Party','Goods Transit','Fire & Theft']},{n:'Enterprise',p:28999,c:3000000,f:['All Comp.','Zero Dep','Fleet 15% Discount','Dedicated Manager']}]},
+  {id:'health',cat:'health',name:'Health Insurance',badge:'pop',desc:'Cashless at 10,000+ hospitals. No room limits, AYUSH, mental health.',price:3999,tags:['Cashless','No Room Limits','Day Care','AYUSH'],rating:4.9,reviews:45600,plans:[{n:'Essential ₹3L',p:3999,c:300000,f:['₹3L Sum Insured','Cashless 10K+ Hospitals','Day Care','Pre-Hospital 60d']},{n:'Standard ₹5L',p:6999,c:500000,f:['₹5L Sum Insured','No Room Rent Limits','AYUSH','Mental Health','NCB 50%']},{n:'Premium ₹1Cr',p:14999,c:10000000,f:['₹1Cr Sum Insured','Global Cover','Air Ambulance','Maternity','Restore 100%','Health Coach']}]},
+  {id:'super-topup',cat:'health',name:'Super Top-Up',badge:'',desc:'Boost existing health cover. High sum insured at fraction of cost.',price:1999,tags:['High Cover','Low Premium','Family Floater'],rating:4.7,reviews:12300,plans:[{n:'₹10L Top-Up',p:1999,c:1000000,f:['₹10L Cover','₹3L Deductible','Family Floater']},{n:'₹25L Top-Up',p:3499,c:2500000,f:['₹25L Cover','AYUSH','NCB','Health Check']},{n:'₹50L Top-Up',p:5999,c:5000000,f:['₹50L Cover','Maternity','Air Ambulance','Unlimited NCB']}]},
+  {id:'travel',cat:'travel',name:'Travel Insurance',badge:'',desc:'Medical emergency up to $500K, trip cancel, lost baggage, flight delay.',price:299,tags:['Medical','Trip Cancel','Lost Baggage','Adventure'],rating:4.8,reviews:19800,plans:[{n:'Basic',p:299,c:1500000,f:['$25K Medical','Trip Cancel ₹50K','Lost Bag ₹30K']},{n:'Explorer',p:599,c:5000000,f:['$100K Medical','Trip Cancel ₹1.5L','Adventure Sports','Passport Loss']},{n:'Global Shield',p:1299,c:15000000,f:['$500K Medical','Trip Cancel ₹5L','Dental Emergency','Study Interruption']}]},
+  {id:'home',cat:'property',name:'Home Insurance',badge:'',desc:'Fire, theft, natural disaster, water damage, liability. Full home cover.',price:1499,tags:['Fire & Theft','Disaster','Contents','Liability'],rating:4.6,reviews:6700,plans:[{n:'Structure Only',p:1499,c:2000000,f:['Building Structure','Fire & Allied','Earthquake']},{n:'Home + Contents',p:3999,c:5000000,f:['Structure + Contents','Theft','Water Damage','Temp Accommodation']},{n:'Complete Shield',p:7499,c:10000000,f:['All Home+','Landlord Liability','Cyber Fraud','Art & Collectibles']}]},
+  {id:'shop',cat:'property',name:'Shop & Business',badge:'',desc:'Fire, burglary, stock loss, business interruption. Full business cover.',price:2499,tags:['Fire','Burglary','Stock','Business Interrupt'],rating:4.7,reviews:4200,plans:[{n:'Basic Shop',p:2499,c:1000000,f:['Fire & Allied','Burglary','Stock up to ₹5L']},{n:'Business Std',p:6999,c:5000000,f:['Stock up to ₹25L','Business Interruption','Public Liability']},{n:'Enterprise',p:14999,c:15000000,f:['Stock up to ₹1Cr','Machinery Breakdown','Cyber Insurance']}]},
+  {id:'life',cat:'life',name:'Life Insurance',badge:'new',desc:'Term plans, guaranteed returns, ULIPs. Tax benefits Sec 80C & 10(10D).',price:5000,tags:['Term Plan','Savings','Tax 80C','Critical Illness'],rating:4.8,reviews:21500,plans:[{n:'Pure Term ₹50L',p:5000,c:5000000,f:['₹50L Cover','30-Year Term','Tax Sec 80C']},{n:'Term+Critical ₹1Cr',p:9999,c:10000000,f:['₹1Cr Cover','Critical Illness ₹25L','Accidental Death 2x']},{n:'Savings ₹2Cr',p:24999,c:20000000,f:['₹2Cr Cover','Guaranteed Monthly Income','Tax Free Maturity']}]},
+];
+
+const reviews=[
+  {n:'Rajesh K.',av:'#8C6900',l:'R',s:5,t:'Car claim approved in 4 hours via app. Money next day. Incredible experience.'},
+  {n:'Sneha M.',av:'#1A1A1A',l:'S',s:5,t:'Cashless at Fortis was seamless. No forms, just showed policy on the app.'},
+  {n:'Amit P.',av:'#6B5200',l:'A',s:5,t:'Travel insurance for Europe in 2 minutes. Flight delay claim — ₹12K back via app.'},
+  {n:'Priya S.',av:'#2A2A2A',l:'P',s:5,t:'Renewed Activa for ₹800/year comprehensive. Self-inspection via camera — genius.'},
+  {n:'Vikram R.',av:'#4A3700',l:'V',s:4,t:'Home water damage claim processed in 5 days. Comprehensive coverage at premium tier.'},
+  {n:'Ananya D.',av:'#09090B',l:'A',s:5,t:'Shop insurance covers everything. Reasonable premium. Complete peace of mind.'},
+];
+
+const faqs=[
+  {q:'How quickly do I get my policy?',a:'Most policies are issued instantly after payment. Motor in under 2 minutes. Health may take up to 24 hours for underwriting.'},
+  {q:'How do I file a claim?',a:'Via our app, website, or 24/7 helpline. Motor: upload photos. Health: visit any of 10,000+ network hospitals for cashless treatment.'},
+  {q:'Can I cancel and get a refund?',a:'Free-look period: 15 days (health), 7 days (motor) for full refund. After that, pro-rata refund per IRDAI guidelines.'},
+  {q:'What documents are needed?',a:'Motor: RC copy & previous policy. Health: Aadhaar/PAN. Travel: passport. Most policies just need OTP verification.'},
+  {q:'Is online payment safe?',a:'Yes. Stripe PCI DSS Level 1 encryption. Card details tokenized, never stored. 256-bit SSL on all pages.'},
+  {q:'How does cashless work?',a:'Visit any network hospital. Show digital policy card. Hospital coordinates with us. You pay nothing — we settle directly.'},
+];
+
+// ===== STATE =====
+let user=JSON.parse(localStorage.getItem('gz_user')||'null');
+let cart=(()=>{try{return JSON.parse(localStorage.getItem(user?`hi_c_${user.id}`:'hi_c_g')||'[]');}catch(e){return[];}})();
+let activeCat='all',curProd=null,selPlan=null,ckStep=1,ckData={},stripe=null,cardEl=null,payMethod='card';
+const saveCart=()=>localStorage.setItem(user?`hi_c_${user.id}`:'hi_c_g',JSON.stringify(cart));
+const loadCart=()=>{try{return JSON.parse(localStorage.getItem(user?`hi_c_${user.id}`:'hi_c_g')||'[]');}catch(e){return[];}};
+const fmt=v=>'<span class="n">₹'+Math.round(v).toLocaleString('en-IN')+'</span>';
+const fmtCover=c=>c>=10000000?'<span class="n">₹'+(c/10000000)+'Cr</span>':c>=100000?'<span class="n">₹'+(c/100000)+'L</span>':c>0?'<span class="n">₹'+(c/1000)+'K</span>':'Third Party';
+
+// ===== RENDER =====
+function renderTabs(){document.getElementById('catTabs').innerHTML=Object.entries(CATS).map(([k,v])=>`<div class="cat-tab ${k===activeCat?'active':''}" onclick="filterCat('${k}')">${v}</div>`).join('');}
+function filterCat(c){activeCat=c;renderTabs();renderProducts();}
+function renderProducts(){
+  const list=activeCat==='all'?P:P.filter(p=>p.cat===activeCat);
+  document.getElementById('pGrid').innerHTML=list.map(p=>`
+    <div class="p-card" onclick="openQuote('${p.id}')">
+      ${p.badge==='pop'?'<div class="p-card-badge pop">Popular</div>':''}${p.badge==='new'?'<div class="p-card-badge new">New</div>':''}
+      <div class="p-icon" style="background:var(--primary-50);color:var(--primary)">${ICONS[p.id]}</div>
+      <div class="p-card-name">${p.name}</div>
+      <div class="p-card-desc">${p.desc}</div>
+      <div class="p-tags">${p.tags.map(t=>`<span class="p-tag">${t}</span>`).join('')}</div>
+      <div class="p-card-foot"><div><div class="p-price">${fmt(p.price)} <span class="p-price-sub">/yr onwards</span></div></div><button class="p-btn" onclick="event.stopPropagation();openQuote('${p.id}')">Get Quote</button></div>
+    </div>`).join('');
+}
+function renderReviews(){document.getElementById('testGrid').innerHTML=reviews.map(r=>`<div class="test-card"><div class="test-stars">${'★'.repeat(r.s)}${'☆'.repeat(5-r.s)}</div><div class="test-text">"${r.t}"</div><div class="test-author"><div class="test-av" style="background:${r.av}">${r.l}</div><div><div class="test-name">${r.n}</div><div class="test-verified">✓ Verified</div></div></div></div>`).join('');}
+function renderFAQs(){document.getElementById('faqList').innerHTML=faqs.map((f,i)=>`<div class="faq-item" id="fq${i}"><div class="faq-q" onclick="document.getElementById('fq${i}').classList.toggle('open')"><span>${f.q}</span><span class="faq-arrow">⌃</span></div><div class="faq-a">${f.a}</div></div>`).join('');}
+
+// ===== QUOTE =====
+function openQuote(id){
+  curProd=P.find(p=>p.id===id);if(!curProd)return;selPlan=null;
+  document.getElementById('qContent').innerHTML=`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px"><div style="width:36px;height:36px;border-radius:10px;background:var(--primary-50);color:var(--primary);display:flex;align-items:center;justify-content:center">${ICONS[id]}</div><h3>${curProd.name}</h3></div>
+    <div class="m-sub">${curProd.desc}</div>
+    <div style="font-family:var(--heading);font-size:16px;font-weight:700;margin-bottom:8px">Choose a plan</div>
+    <div class="q-plans">${curProd.plans.map((p,i)=>`<div class="q-plan ${i===1?'sel':''}" onclick="pickPlan(${i},this)"><div class="q-plan-top"><div><div class="q-plan-name">${p.n}</div><div class="q-plan-cover">${fmtCover(p.c)}</div></div><div class="q-plan-price">${fmt(p.p)}<span>/yr</span></div></div><div class="q-plan-tags">${p.f.map(f=>`<span>✓ ${f}</span>`).join('')}</div></div>`).join('')}</div>
+    <button class="btn-full" style="margin-top:12px" onclick="addSel()">Add to Cart</button>
+    <button class="btn-full" style="background:var(--pure);color:var(--primary);border:1.5px solid var(--primary);margin-top:4px" onclick="buyNow()">Buy Now →</button>`;
+  selPlan=curProd.plans[1];openM('quote');
+}
+function pickPlan(i,el){document.querySelectorAll('.q-plan').forEach(p=>p.classList.remove('sel'));el.classList.add('sel');selPlan=curProd.plans[i];}
+function addSel(){if(!selPlan||!curProd)return;const cid=`${curProd.id}_${selPlan.n.replace(/\s/g,'_')}`;if(cart.find(i=>i.id===cid)){toast('Already in cart','','');return;}cart.push({id:cid,pid:curProd.id,name:curProd.name,plan:selPlan.n,price:selPlan.p,qty:1});saveCart();updateCart();closeM('quote');toast(`${curProd.name} added`,'','ok');}
+function buyNow(){addSel();closeM('quote');setTimeout(goCheckout,200);}
+
+// ===== CART =====
+function removeCI(i){cart.splice(i,1);saveCart();updateCart();renderCartBody();}
+function updateCart(){const t=cart.reduce((s,i)=>s+i.qty,0);const b=document.getElementById('cBadge');b.style.display=t>0?'flex':'none';b.textContent=t;renderCartBody();}
+function renderCartBody(){
+  const body=document.getElementById('cBody'),foot=document.getElementById('cFoot');
+  if(!cart.length){body.innerHTML='<div class="cart-empty"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><div class="cart-empty-title">No plans yet</div><div style="font-size:12px;color:var(--gray-4)">Explore products to get started</div></div>';foot.innerHTML='';return;}
+  body.innerHTML=cart.map((c,i)=>`<div class="cart-item"><div class="ci-icon">${ICONS[c.pid]||''}</div><div style="flex:1"><div class="ci-name">${c.name}</div><div class="ci-plan">${c.plan}</div></div><div class="ci-price">${fmt(c.price)}</div><span class="ci-rm" onclick="removeCI(${i})">✕</span></div>`).join('');
+  const sub=cart.reduce((s,i)=>s+i.price*i.qty,0),gst=Math.round(sub*.18);
+  foot.innerHTML=`<div class="cart-foot"><div class="cf-row"><span>Subtotal</span><span>${fmt(sub)}</span></div><div class="cf-row"><span>GST 18%</span><span>${fmt(gst)}</span></div><div class="cf-total"><span>Total</span><span style="color:var(--primary)">${fmt(sub+gst)}</span></div><button class="btn-full" onclick="goCheckout()">Checkout</button></div>`;
+}
+function toggleCart(){document.getElementById('cDrawer').classList.toggle('open');document.getElementById('cOverlay').classList.toggle('open');}
+
+// ===== CHECKOUT =====
+function goCheckout(){if(!cart.length)return;toggleCart();ckStep=1;ckData={};if(user){ckData.fn=user.firstName||'';ckData.ln=user.lastName||'';ckData.em=user.email||'';ckData.ph=user.phone||'';}renderCk();openM('checkout');}
+function ckTotals(){const s=cart.reduce((a,i)=>a+i.price*i.qty,0),g=Math.round(s*.18);return{sub:s,gst:g,tot:s+g};}
+function renderCk(){
+  const{sub,gst,tot}=ckTotals(),c=document.getElementById('ckContent');
+  const mini=`<div class="ck-mini">${cart.map(i=>`<div class="ck-mini-row"><span>${i.name} — ${i.plan}</span><span>${fmt(i.price)}</span></div>`).join('')}<div class="ck-mini-row"><span>GST 18%</span><span>${fmt(gst)}</span></div><div class="ck-mini-total"><span>Total</span><span style="color:var(--primary)">${fmt(tot)}</span></div></div>`;
+  if(ckStep===1){c.innerHTML=`<h3>Checkout</h3><div class="ck-steps"><div class="ck-step active">1 · Info</div><div class="ck-step">2 · Pay</div></div>${mini}<div class="f-row"><div class="f-group"><label class="f-label">First name</label><input class="f-input" id="ckFn" value="${ckData.fn||''}"></div><div class="f-group"><label class="f-label">Last name</label><input class="f-input" id="ckLn" value="${ckData.ln||''}"></div></div><div class="f-group"><label class="f-label">Email</label><input class="f-input" id="ckEm" type="email" value="${ckData.em||''}"></div><div class="f-group"><label class="f-label">Phone</label><input class="f-input" id="ckPh" type="tel" value="${ckData.ph||''}"></div><button class="btn-full" onclick="ck1()">Continue to Payment</button>`;}
+  else if(ckStep===2){c.innerHTML=`<h3>Payment</h3><div class="ck-steps"><div class="ck-step done">✓ Info</div><div class="ck-step active">2 · Pay</div></div>${mini}
+    <div class="pay-tabs">
+      <div class="pay-tab ${payMethod==='card'?'active':''}" onclick="payMethod='card';renderCk()">
+        <div class="pay-tab-icon">💳</div>
+        <div class="pay-tab-name">Card Payment</div>
+        <div class="pay-tab-sub">Visa, Mastercard, Amex</div>
+      </div>
+      <div class="pay-tab ${payMethod==='bank'?'active':''}" onclick="payMethod='bank';renderCk()">
+        <div class="pay-tab-icon">🏦</div>
+        <div class="pay-tab-name">Pay by Bank</div>
+        <div class="pay-tab-sub">Direct bank transfer</div>
+      </div>
+    </div>
+    <div id="payCardArea" style="display:${payMethod==='card'?'block':'none'}">
+      <div class="f-group"><label class="f-label">Card details</label><div id="stripe-card-element"></div><div id="stripe-card-errors"></div></div>
+      <div style="text-align:center;font-size:11px;color:var(--gray-4);margin:6px 0"><svg style="vertical-align:middle;margin-right:3px" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>Secured by <strong style="color:#635BFF">Stripe</strong></div>
+      <button class="btn-full" id="payBtn" onclick="doPay()">Pay ${fmt(tot)}</button>
+    </div>
+    <div id="payBankArea" style="display:${payMethod==='bank'?'block':'none'}">
+      <div style="background:var(--gray-7);border-radius:10px;padding:16px;margin-bottom:12px;text-align:center">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.5" style="margin-bottom:6px"><path d="M3 21h18M3 10h18M5 6l7-3 7 3"/><rect x="5" y="10" width="3" height="8"/><rect x="10.5" y="10" width="3" height="8"/><rect x="16" y="10" width="3" height="8"/></svg>
+        <div style="font-size:13px;font-weight:600;color:var(--black);margin-bottom:4px">Pay directly from your bank</div>
+        <div style="font-size:11px;color:var(--gray-3)">You'll be redirected to select your bank and authorise payment. Supported in UK & EU.</div>
+      </div>
+      <div style="text-align:center;font-size:11px;color:var(--gray-4);margin:6px 0"><svg style="vertical-align:middle;margin-right:3px" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>Powered by <strong>Revolut</strong></div>
+      <button class="btn-full" id="bankBtn" onclick="doRevolutPay()" style="background:var(--black)">Pay by Bank ${fmt(tot)}</button>
+    </div>
+    <button onclick="ckStep=1;renderCk()" style="width:100%;padding:8px;margin-top:4px;background:none;border:none;color:var(--gray-4);cursor:pointer;font-size:12px">← Back</button>`;if(payMethod==='card')setTimeout(mountStripe,50);}
+  else if(ckStep===3){c.innerHTML=`<div style="text-align:center;padding:8px 0"><div style="width:56px;height:56px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg></div><h3 style="text-align:center">Policy Confirmed</h3><div class="m-sub" style="text-align:center">Your insurance is now active.</div><div style="background:var(--gray-7);border-radius:10px;padding:14px;margin:14px 0;text-align:left"><div style="font-size:10px;color:var(--gray-3)">Policy Number</div><div style="font-weight:700;font-size:16px;color:var(--primary)">${ckData.polId||'HCI...'}</div><div style="font-size:11px;color:var(--gray-3);margin-top:4px">Sent to <strong>${ckData.em}</strong></div></div><button class="btn-full" onclick="closeM('checkout');cart=[];saveCart();updateCart()">Done</button></div>`;}
+}
+function ck1(){ckData.fn=document.getElementById('ckFn').value.trim();ckData.ln=document.getElementById('ckLn').value.trim();ckData.em=document.getElementById('ckEm').value.trim();ckData.ph=document.getElementById('ckPh').value.trim();if(!ckData.fn){toast('First name required','','err');return;}if(!ckData.em||!/\S+@\S+\.\S+/.test(ckData.em)){toast('Valid email required','','err');return;}ckStep=2;renderCk();}
+
+// ===== STRIPE =====
+function mountStripe(){try{stripe=Stripe(STRIPE_PK);const el=stripe.elements();cardEl=el.create('card',{style:{base:{fontSize:'14px',color:'#09090B','::placeholder':{color:'#A1A1AA'}}}});cardEl.mount('#stripe-card-element');cardEl.on('change',e=>{document.getElementById('stripe-card-errors').textContent=e.error?e.error.message:'';});}catch(e){document.getElementById('stripe-card-errors').textContent='Stripe init failed. Check publishable key.';}}
+
+async function doPay(){
+  const btn=document.getElementById('payBtn'),{tot}=ckTotals(),errEl=document.getElementById('stripe-card-errors');
+  btn.disabled=true;btn.innerHTML='<div class="spinner"><i></i><i></i><i></i></div> Processing...';errEl.textContent='';
+  try{
+    if(!STRIPE_PK||STRIPE_PK.includes('YOUR_KEY'))throw new Error('Set STRIPE_PUBLISHABLE_KEY in config.');
+    if(!API||API.includes('your-'))throw new Error('Set BACKEND_URL (API) in config to your deployed backend.');
+    if(!stripe||!cardEl)throw new Error('Stripe not initialized. Refresh and retry.');
+    let res,data;
+    try{res=await fetch(`${API}/create-payment-intent`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:tot*100,currency:'INR',customer:{email:ckData.em,firstName:ckData.fn,lastName:ckData.ln,phone:ckData.ph},policyType:cart.map(i=>i.pid).join(','),planDetails:cart.map(i=>({name:i.plan,product:i.name,price:i.price}))})});data=await res.json();}catch(fe){throw new Error('Cannot reach payment server. Check BACKEND_URL. ('+fe.message+')');}
+    if(!res.ok)throw new Error(data?.error||'Server error HTTP '+res.status);
+    if(!data.clientSecret||typeof data.clientSecret!=='string'||!data.clientSecret.startsWith('pi_'))throw new Error('Invalid server response. Check STRIPE_SECRET_KEY in Vercel env vars.');
+    const{error}=await stripe.confirmCardPayment(data.clientSecret,{payment_method:{card:cardEl,billing_details:{name:`${ckData.fn} ${ckData.ln}`.trim(),email:ckData.em}}});
+    if(error)throw new Error(error.message);
+    try{const sr=await fetch(`${API}/save-policy`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${localStorage.getItem('gz_tok')||''}`},body:JSON.stringify({paymentIntentId:data.paymentIntentId,customer:{email:ckData.em,firstName:ckData.fn,lastName:ckData.ln,phone:ckData.ph},policyType:cart[0]?.pid,planDetails:{name:cart[0]?.plan,items:cart},total:tot,currency:'INR',authUserId:user?.id})});const sd=await sr.json();ckData.polId=sd.policyId||('HCI'+Date.now().toString(36).toUpperCase());}catch(se){ckData.polId='HCI'+Date.now().toString(36).toUpperCase();}
+    ckStep=3;renderCk();toast('Payment successful','','ok');
+  }catch(err){errEl.textContent=err.message;}
+  btn.disabled=false;btn.innerHTML=`Pay ${fmt(tot)}`;
+}
+
+// ===== REVOLUT PAY BY BANK =====
+async function doRevolutPay(){
+  const btn=document.getElementById('bankBtn'),{tot}=ckTotals();
+  btn.disabled=true;btn.innerHTML='<div class="spinner"><i></i><i></i><i></i></div> Connecting to bank...';
+
+  try{
+    // Validate config
+    if(!REVOLUT_PK||REVOLUT_PK.includes('YOUR_REVOLUT')){
+      throw new Error('Revolut public key not configured. Update REVOLUT_PK in the script config.');
+    }
+    if(!API||API.includes('your-')){
+      throw new Error('Backend URL not configured. Update API in the script config.');
+    }
+
+    // Initialize Revolut Checkout SDK
+    const {payByBank} = await RevolutCheckout.payments({
+      locale: 'en',
+      publicToken: REVOLUT_PK,
+    });
+
+    // Create Pay by Bank instance
+    const payByBankInstance = payByBank({
+      createOrder: async () => {
+        // Call backend to create a Revolut order
+        const res = await fetch(`${API}/revolut/create-order`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            amount: tot * 100, // minor units (paise)
+            currency: 'INR',
+            customer: {email: ckData.em, firstName: ckData.fn, lastName: ckData.ln, phone: ckData.ph},
+            policyType: cart.map(i => i.pid).join(','),
+            planDetails: cart.map(i => ({name: i.plan, product: i.name, price: i.price})),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.token) {
+          throw new Error(data.error || 'Failed to create Revolut order. Check backend.');
+        }
+        return {publicId: data.token};
+      },
+
+      onSuccess() {
+        ckData.polId = 'HCI' + Date.now().toString(36).toUpperCase();
+        ckStep = 3;
+        renderCk();
+        toast('Bank payment successful! Policy issued.', '', 'ok');
+      },
+
+      onError(error) {
+        console.error('Revolut Pay by Bank error:', error);
+        toast(error?.message || 'Bank payment failed. Please try again.', '', 'err');
+        btn.disabled = false;
+        btn.innerHTML = `Pay by Bank ${fmt(tot)}`;
+      },
+
+      onCancel() {
+        toast('Payment cancelled.', '', '');
+        btn.disabled = false;
+        btn.innerHTML = `Pay by Bank ${fmt(tot)}`;
+      },
+    });
+
+    // Mount triggers the bank selection flow
+    payByBankInstance.mount();
+
+  } catch(err) {
+    toast(err.message, '', 'err');
+    btn.disabled = false;
+    btn.innerHTML = `Pay by Bank ${fmt(tot)}`;
+  }
+}
+
+// ===== AUTH =====
+function openM(n){const e=document.getElementById(n+'Err')||document.getElementById(n.charAt(0)+'Err');if(e)e.textContent='';document.getElementById(n+'Modal').classList.add('open');document.body.style.overflow='hidden';}
+function closeM(n){document.getElementById(n+'Modal').classList.remove('open');document.body.style.overflow='';}
+function swapM(a,b){closeM(a);setTimeout(()=>openM(b),200);}
+function toggleMobile(){document.getElementById('mMenu').classList.toggle('open');document.getElementById('mBtn').classList.toggle('open');}
+function closeMobile(){document.getElementById('mMenu').classList.remove('open');document.getElementById('mBtn').classList.remove('open');}
+document.addEventListener('click',()=>{document.getElementById('uDD')?.classList.remove('open');});
+
+function updateAuth(){
+  document.getElementById('authBtns').style.display=user?'none':'flex';
+  document.getElementById('userArea').style.display=user?'block':'none';
+  if(user){document.getElementById('uAvatar').textContent=(user.firstName||user.email||'H')[0].toUpperCase();document.getElementById('uName').textContent=user.firstName||'Hi';}
+  document.getElementById('mAuth').innerHTML=user?`<p style="color:var(--gray-4);font-size:13px;margin-bottom:8px">${user.email}</p><div class="m-menu-btns"><button class="m-btn-out" onclick="openPolicies();closeMobile()">Policies</button><button class="m-btn-fill" onclick="logout()">Log out</button></div>`:`<div class="m-menu-btns"><button class="m-btn-out" onclick="openM('login');closeMobile()">Log in</button><button class="m-btn-fill" onclick="openM('signup');closeMobile()">Sign up</button></div>`;
+}
+
+async function doLogin(){
+  const em=document.getElementById('lEmail').value.trim(),pw=document.getElementById('lPass').value,err=document.getElementById('lErr'),btn=document.getElementById('lBtn');
+  err.textContent='';if(!em||!pw){err.textContent='Enter email and password.';return;}
+  btn.disabled=true;btn.innerHTML='<div class="spinner"><i></i><i></i><i></i></div>';
+  try{const gc=[...cart];const r=await fetch(`${API}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw})});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||'Login failed.');
+  user=d.user;localStorage.setItem('gz_user',JSON.stringify(user));if(d.session)localStorage.setItem('gz_tok',d.session.access_token);cart=loadCart();gc.forEach(g=>{if(!cart.find(i=>i.id===g.id))cart.push(g);});localStorage.removeItem('hi_c_g');saveCart();
+  closeM('login');updateAuth();updateCart();toast(`Welcome, ${user.firstName||'back'}!`,'','ok');}catch(e){err.textContent=e.message;}
+  btn.disabled=false;btn.textContent='Log In';
+}
+
+async function doSignup(){
+  const fn=document.getElementById('sFirst').value.trim(),ln=document.getElementById('sLast').value.trim(),em=document.getElementById('sEmail').value.trim(),ph=document.getElementById('sPhone').value.trim(),pw=document.getElementById('sPass').value,err=document.getElementById('sErr'),btn=document.getElementById('sBtn');
+  err.textContent='';if(!fn||!em||!pw){err.textContent='Name, email, password required.';return;}if(pw.length<8){err.textContent='Password 8+ chars.';return;}
+  btn.disabled=true;btn.innerHTML='<div class="spinner"><i></i><i></i><i></i></div>';
+  try{const gc=[...cart];const r=await fetch(`${API}/auth/signup`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw,firstName:fn,lastName:ln,phone:ph})});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||'Signup failed.');
+  user=d.user;localStorage.setItem('gz_user',JSON.stringify(user));if(d.session)localStorage.setItem('gz_tok',d.session.access_token);cart=[...gc];localStorage.removeItem('hi_c_g');saveCart();
+  closeM('signup');updateAuth();updateCart();toast(`Welcome, ${fn}!`,'','ok');}catch(e){err.textContent=e.message;}
+  btn.disabled=false;btn.textContent='Create Account';
+}
+
+function logout(){saveCart();user=null;localStorage.removeItem('gz_user');localStorage.removeItem('gz_tok');document.getElementById('uDD').classList.remove('open');cart=loadCart();updateAuth();updateCart();toast('Logged out','','');}
+
+async function openPolicies(){
+  document.getElementById('uDD').classList.remove('open');openM('pol');
+  const c=document.getElementById('polContent');c.innerHTML='<div style="text-align:center;padding:20px;color:var(--gray-4)"><div class="spinner"><i></i><i></i><i></i></div></div>';
+  try{const t=localStorage.getItem('gz_tok');if(!t)throw new Error('Please log in.');
+  const r=await fetch(`${API}/my-policies`,{headers:{'Authorization':`Bearer ${t}`}});const d=await r.json();
+  if(!d.policies?.length){c.innerHTML='<div style="text-align:center;padding:24px;color:var(--gray-3)">No policies. <a class="f-link" onclick="closeM(\'pol\');document.getElementById(\'products\').scrollIntoView({behavior:\'smooth\'})">Explore →</a></div>';return;}
+  c.innerHTML=d.policies.map(p=>`<div class="pol-card"><div class="pol-top"><span class="pol-id">${p.policy_id}</span><span class="pol-badge ${p.status}">${p.status}</span></div><div class="pol-detail"><strong>${(p.policy_type||'').replace(/-/g,' ')}</strong> — ${p.plan_name}</div><div class="pol-detail">${fmt(p.premium_amount)}</div><div class="pol-detail" style="font-size:10px;color:var(--gray-4)">${new Date(p.start_date).toLocaleDateString('en-IN')} — ${new Date(p.end_date).toLocaleDateString('en-IN')}</div></div>`).join('');
+  }catch(e){c.innerHTML=`<div style="text-align:center;padding:20px;color:var(--danger)">${e.message}</div>`;}
+}
+
+function toast(msg,icon,type){const c=document.getElementById('toasts'),t=document.createElement('div');t.className='toast '+(type||'');t.textContent=msg;c.appendChild(t);setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(100%)';setTimeout(()=>t.remove(),300);},3000);}
+
+// INIT
+renderTabs();renderProducts();renderReviews();renderFAQs();updateAuth();updateCart();
+</script>
+</body>
+</html>
